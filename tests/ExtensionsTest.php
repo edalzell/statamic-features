@@ -28,10 +28,12 @@ use Statamic\Dictionaries\Dictionary;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Fieldset;
+use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Term;
 use Statamic\Fields\Fieldtype;
 use Statamic\Http\Middleware\StacheLock;
 use Statamic\Modifiers\Modifier;
+use Statamic\Facades\Path;
 use Statamic\Query\Scopes\Scope;
 use Statamic\Statamic;
 use Statamic\Tags\Tags;
@@ -90,6 +92,13 @@ it('registers a feature\'s blueprints under its slug', function () {
 
 it('registers a feature\'s fieldsets under its slug', function () {
     expect(Fieldset::find('sample::common'))->not->toBeNull();
+});
+
+it('registers a feature\'s globals blueprints as the global set\'s fallback', function () {
+    $blueprint = GlobalSet::make('sample_global')->blueprint();
+
+    expect($blueprint?->field('tagline'))->not->toBeNull()
+        ->and($blueprint->path())->toBe(Path::tidy(config('statamic.system.blueprints_path').'/globals/sample_global.yaml'));
 });
 
 it('registers update scripts against the addon that owns the feature', function () {

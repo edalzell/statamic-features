@@ -1,0 +1,6 @@
+title: Sample Global
+fields:
+  -
+    handle: tagline
+    field:
+      type: text
