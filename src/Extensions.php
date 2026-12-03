@@ -16,6 +16,7 @@ use ReflectionMethod;
 use RuntimeException;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Fieldset;
+use Statamic\Facades\YAML;
 use Statamic\Query\Scopes\Scope;
 use Statamic\Statamic;
 
@@ -126,6 +127,7 @@ class Extensions extends Extension
             ->bootBlueprints($feature)
             ->bootExtensions($feature)
             ->bootFieldsets($feature)
+            ->bootGlobalBlueprints($feature)
             ->bootQueryScopes($feature)
             ->bootAssets($feature)
             ->bootUpdateScripts($feature);
@@ -136,6 +138,16 @@ class Extensions extends Extension
         if (File::isDirectory($path = $feature->pathTo('resources/fieldsets'))) {
             Fieldset::addNamespace($feature->slug(), $path);
         }
+
+        return $this;
+    }
+
+    private function bootGlobalBlueprints(Feature $feature): static
+    {
+        $feature->globalBlueprints()->each(fn (string $path, string $handle) => Blueprint::setFallback(
+            "globals.{$handle}",
+            fn () => Blueprint::make()->setContents(YAML::file($path)->parse()),
+        ));
 
         return $this;
     }

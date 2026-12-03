@@ -75,6 +75,15 @@ final class Feature
     }
 
     /**
+     * @return Collection<string, string> handle => path
+     */
+    public function globalBlueprints(): Collection
+    {
+        return collect(File::glob($this->pathTo('resources/blueprints/globals/*.yaml')))
+            ->mapWithKeys(fn (string $path) => [basename($path, '.yaml') => $path]);
+    }
+
+    /**
      * @return array<string, array<int, class-string>>
      */
     public function middlewareGroups(string $option): array
