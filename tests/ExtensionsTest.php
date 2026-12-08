@@ -21,7 +21,6 @@ use Edalzell\StatamicFeatures\Tests\Fixtures\Sample\UpdateScripts\SampleScript;
 use Edalzell\StatamicFeatures\Tests\Fixtures\Sample\Widgets\SampleWidget;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Router;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\ServiceProvider;
 use Statamic\Actions\Action;
 use Statamic\Addons\Manifest;
@@ -29,6 +28,7 @@ use Statamic\Dictionaries\Dictionary;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Fieldset;
+use Statamic\Facades\Stache;
 use Statamic\Facades\Term;
 use Statamic\Fields\Fieldtype;
 use Statamic\Http\Middleware\StacheLock;
@@ -171,12 +171,12 @@ it('allows a feature\'s serializable classes next to the existing ones', functio
 });
 
 it('allows a feature\'s serializable classes in a cache store that was already resolved', function () {
-    config(['cache.default' => 'file', 'cache.serializable_classes' => ['Existing']]);
-    Cache::store();
+    config(['statamic.stache.cache_store' => 'file', 'cache.serializable_classes' => ['Existing']]);
+    Stache::cacheStore();
 
     (new Options\ServiceProvider(app()))->boot();
 
-    $store = Cache::store()->getStore();
+    $store = Stache::cacheStore()->getStore();
 
     expect((fn () => $this->serializableClasses)->call($store))->toContain(Options\ServiceProvider::class);
 });
