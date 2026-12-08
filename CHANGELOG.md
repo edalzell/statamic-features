@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.2.1 - 2026-12-08
+
+### 🐛 Fixed
+
+- Forget the default cache store when a feature adds serializable classes [@edalzell](https://github.com/edalzell) (#36)
+
 ## v2.2.0 - 2026-11-23
 
 ### 🚀 New
