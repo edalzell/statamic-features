@@ -183,7 +183,7 @@ class Extensions extends Extension
 
         // The Stache's store copies this list when first resolved, and code that runs during boot
         // can resolve it before this feature boots. Forget it so the next resolution copies the new list.
-        if ($feature->serializableClasses() !== []) {
+        if (! empty($feature->serializableClasses())) {
             Cache::forgetDriver(config('statamic.stache.cache_store'));
         }
 
