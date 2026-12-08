@@ -8,6 +8,7 @@ use Edalzell\StatamicFeatures\Attributes\AllowOn;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use ReflectionAttribute;
@@ -179,6 +180,12 @@ class Extensions extends Extension
                 $feature->serializableClasses(),
             ),
         ]);
+
+        // A store copies this list when first resolved, and code that runs during boot
+        // can resolve it before this feature boots.
+        if ($feature->serializableClasses() !== []) {
+            Cache::forgetDriver();
+        }
 
         return $this;
     }

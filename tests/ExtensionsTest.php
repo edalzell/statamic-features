@@ -21,6 +21,7 @@ use Edalzell\StatamicFeatures\Tests\Fixtures\Sample\UpdateScripts\SampleScript;
 use Edalzell\StatamicFeatures\Tests\Fixtures\Sample\Widgets\SampleWidget;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\ServiceProvider;
 use Statamic\Actions\Action;
 use Statamic\Addons\Manifest;
@@ -167,6 +168,17 @@ it('allows a feature\'s serializable classes next to the existing ones', functio
     (new Options\ServiceProvider(app()))->boot();
 
     expect(config('cache.serializable_classes'))->toBe(['Existing', Options\ServiceProvider::class]);
+});
+
+it('allows a feature\'s serializable classes in a cache store that was already resolved', function () {
+    config(['cache.default' => 'file', 'cache.serializable_classes' => ['Existing']]);
+    Cache::store();
+
+    (new Options\ServiceProvider(app()))->boot();
+
+    $store = Cache::store()->getStore();
+
+    expect((fn () => $this->serializableClasses)->call($store))->toContain(Options\ServiceProvider::class);
 });
 
 it('leaves serializable classes alone when everything is allowed', function (?bool $allowed) {
