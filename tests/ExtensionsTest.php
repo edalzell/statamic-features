@@ -28,6 +28,7 @@ use Statamic\Dictionaries\Dictionary;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Fieldset;
+use Statamic\Facades\Stache;
 use Statamic\Facades\Term;
 use Statamic\Fields\Fieldtype;
 use Statamic\Http\Middleware\StacheLock;
@@ -167,6 +168,17 @@ it('allows a feature\'s serializable classes next to the existing ones', functio
     (new Options\ServiceProvider(app()))->boot();
 
     expect(config('cache.serializable_classes'))->toBe(['Existing', Options\ServiceProvider::class]);
+});
+
+it('allows a feature\'s serializable classes in a cache store that was already resolved', function () {
+    config(['statamic.stache.cache_store' => 'file', 'cache.serializable_classes' => ['Existing']]);
+    Stache::cacheStore();
+
+    (new Options\ServiceProvider(app()))->boot();
+
+    $store = Stache::cacheStore()->getStore();
+
+    expect((fn () => $this->serializableClasses)->call($store))->toContain(Options\ServiceProvider::class);
 });
 
 it('leaves serializable classes alone when everything is allowed', function (?bool $allowed) {

@@ -8,6 +8,7 @@ use Edalzell\StatamicFeatures\Attributes\AllowOn;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use ReflectionAttribute;
@@ -179,6 +180,12 @@ class Extensions extends Extension
                 $feature->serializableClasses(),
             ),
         ]);
+
+        // The Stache's store copies this list when first resolved, and code that runs during boot
+        // can resolve it before this feature boots. Forget it so the next resolution copies the new list.
+        if (! empty($feature->serializableClasses())) {
+            Cache::forgetDriver(config('statamic.stache.cache_store'));
+        }
 
         return $this;
     }
